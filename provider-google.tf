@@ -6,7 +6,7 @@ provider "google" {
   default_labels = {
     "managed-by"       = "terraform"
     "owner"            = "baptiste-collard"
-    "end-date"         = "2026-12-31"
+    "end-date"         = "2027-12-31"
     "weekend-shutdown" = "yes"
   }
 }
