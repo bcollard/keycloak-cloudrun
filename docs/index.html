@@ -212,7 +212,7 @@
       </div>
       <div>
         <h3>Global load balancer</h3>
-        <p>Static IP, TLS on 443, HTTP-to-HTTPS redirect, and a URL map that only exposes Keycloak's public paths.</p>
+        <p>Static IP, TLS on 443 with an uploaded or Google-managed certificate, HTTP-to-HTTPS redirect, and a URL map that only exposes Keycloak's public paths.</p>
       </div>
       <div>
         <h3>Gated admin console</h3>
@@ -236,7 +236,7 @@
     <p class="lede">How a request reaches Keycloak.</p>
     <ol class="steps">
       <li>DNS resolves the Keycloak hostname to a reserved global static IP.</li>
-      <li>Port 443 terminates TLS with an uploaded certificate. Port 80 returns a 301 to HTTPS.</li>
+      <li>Port 443 terminates TLS with an uploaded certificate, or with an optional <a href="#managed-certificate">Google-managed one</a>. Port 80 returns a 301 to HTTPS.</li>
       <li>The URL map sends <code>/realms/</code>, <code>/.well-known/</code>, <code>/resources/</code> and <code>/js/</code> to the backend. <code>/admin</code> needs the header. Everything else is redirected.</li>
       <li>The backend service reaches Cloud Run through a serverless NEG.</li>
       <li>Keycloak reaches Cloud SQL over the VPC Access connector.</li>
@@ -256,14 +256,14 @@
       <table>
         <thead><tr><th>Owner</th><th>Resources</th></tr></thead>
         <tbody>
-          <tr><td>Terraform</td><td>Static IP, forwarding rules, HTTPS and HTTP proxies, URL maps, SSL certificate, backend service, serverless NEG, Cloud Run service, service account and IAM, Cloud SQL, VPC Access connector, Secret Manager secrets, Artifact Registry remote repository, project APIs</td></tr>
+          <tr><td>Terraform</td><td>Static IP, forwarding rules, HTTPS and HTTP proxies, URL maps, uploaded SSL certificate, optional Google-managed certificate with its map and validation CNAME, backend service, serverless NEG, Cloud Run service, service account and IAM, Cloud SQL, VPC Access connector, Secret Manager secrets, Artifact Registry remote repository, project APIs</td></tr>
           <tr><td>GitHub Actions</td><td>Multi-arch image build, push to GHCR, cosign signing, <code>terraform validate</code>, Renovate</td></tr>
           <tr><td>You, once</td><td>GCS state bucket, private services access on the VPC, DNS A record, TLS certificate, realm configuration</td></tr>
         </tbody>
       </table>
     </div>
     <figure>
-      <img src="img/stack.svg" width="1180" height="616" loading="lazy"
+      <img src="img/stack.svg" width="1180" height="660" loading="lazy"
            alt="Resources created by Terraform, by GitHub Actions, and by hand">
     </figure>
   </div>
@@ -302,6 +302,21 @@
     <h3>Create the DNS record</h3>
     <p>At your DNS provider, create an A record for the Keycloak hostname that points at the load balancer IP:</p>
 <pre><code><span class="k">terraform</span> output -raw forwarding_rule_ip_address</code></pre>
+    <h3 id="managed-certificate">Let Google renew the certificate (optional)</h3>
+    <p>
+      Certificate Manager can issue <code>*.example.com</code> and renew it with no further command.
+      Add these settings to <code>values.auto.tfvars</code> and run <code>make tfa</code>:
+    </p>
+<pre><code><span class="v">certificate_manager_domain</span> = <span class="s">"example.com"</span>
+<span class="v">dns_project</span>                = <span class="s">"my-dns-project"</span>
+<span class="v">dns_managed_zone</span>           = <span class="s">"example-com"</span>
+<span class="v">dns_credentials_file</span>       = <span class="s">"/path/to/dns-sa.json"</span>   <span class="c"># only if your main credentials cannot write to the zone</span></code></pre>
+    <p>
+      If the zone is not on Cloud DNS, leave out the <code>dns_*</code> settings and create the CNAME
+      from the <code>certificate_dns_record</code> output by hand. When <code>make cert-status</code>
+      shows <code>ACTIVE</code>, set <code>use_certificate_map = true</code> and run <code>make tfa</code> again.
+      The uploaded certificate stays attached as a fallback. Keep the CNAME in the zone: every renewal needs it.
+    </p>
   </div>
 </section>
 
@@ -336,7 +351,7 @@
       <dd>Bump <code>KEYCLOAK_VERSION</code> and push. When the build finishes, set <code>keycloak_version</code> and <code>keycloak_image_digest</code> (from <code>make image-digest</code>) and run <code>make tfa</code>.</dd>
 
       <dt>Can the certificate be rotated without downtime?</dt>
-      <dd>Yes. The certificate uses <code>name_prefix</code> and <code>create_before_destroy</code>, so the proxy switches to the new one before the old one is deleted.</dd>
+      <dd>Yes. A Google-managed certificate is renewed in place by Google. The uploaded certificate uses <code>name_prefix</code> and <code>create_before_destroy</code>, so the proxy switches to the new one before the old one is deleted.</dd>
 
       <dt>Why does the revision fail to start after changing features?</dt>
       <dd>An optimized start needs the same <code>--features</code> list at build and run time. Keep the <code>Dockerfile</code> and <code>cloudrun.tf</code> values identical.</dd>

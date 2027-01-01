@@ -1,7 +1,7 @@
 # Makefile for Keycloak on Cloud Run with Terraform
 .ONESHELL:
 .DEFAULT_GOAL := help
-.PHONY: help gcloud-login tfv tfi tfp tfa tfd server-cert keycloak-build diagrams image-digest
+.PHONY: help gcloud-login tfv tfi tfp tfa tfd server-cert cert-status keycloak-build diagrams image-digest
 
 help: ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
@@ -32,6 +32,9 @@ tfd: ## destroy Terraform
 server-cert: ## exec glb-wildcard-cert.sh to create a wildcard certificate for the load balancer (requires DNS_ZONE_NAME, GCP_PROJECT_DNS, GCP_CREDENTIALS_FILE, ACME_EMAIL)
 	@echo "Creating wildcard certificate for load balancer..."; \
 	DNS_ZONE_NAME="$(DNS_ZONE_NAME)" ./glb-wildcard-cert.sh
+
+cert-status: ## show the state and expiry of the Google-managed certificates in the active gcloud project
+	@gcloud certificate-manager certificates list --format='table(name.basename(),managed.state,expireTime)'
 
 image-digest: ## print the GHCR digest of the image tagged with KEYCLOAK_VERSION (for keycloak_image_digest)
 	@v=$$(tr -d ' \t\r\n' < KEYCLOAK_VERSION); \

@@ -11,3 +11,11 @@ provider "google" {
   }
 }
 
+
+# Only for the certificate's DNS authorization record: the zone can live in
+# another project that the main credentials cannot write to.
+provider "google" {
+  alias       = "dns"
+  project     = var.dns_project
+  credentials = var.dns_credentials_file == null ? null : file(pathexpand(var.dns_credentials_file))
+}
