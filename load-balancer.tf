@@ -113,12 +113,13 @@ resource "google_compute_url_map" "main" {
 
 # Target HTTPS Proxy Resource
 resource "google_compute_target_https_proxy" "main" {
-  name                        = var.target_https_proxy_name
-  project                     = var.gcp_project
-  url_map                     = google_compute_url_map.main.self_link
-  ssl_certificates            = [google_compute_ssl_certificate.main.self_link]
-  description                 = null
-  certificate_map             = null
+  name             = var.target_https_proxy_name
+  project          = var.gcp_project
+  url_map          = google_compute_url_map.main.self_link
+  ssl_certificates = [google_compute_ssl_certificate.main.self_link]
+  description      = null
+  # When set, the map takes precedence over ssl_certificates
+  certificate_map             = var.use_certificate_map ? "//certificatemanager.googleapis.com/${google_certificate_manager_certificate_map.main[0].id}" : null
   proxy_bind                  = false
   quic_override               = "NONE"
   server_tls_policy           = null

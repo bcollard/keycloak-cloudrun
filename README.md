@@ -83,6 +83,16 @@ export DNS_ZONE_NAME=example.com GCP_PROJECT_DNS=my-dns-project \
 make server-cert   # writes .lego/certificates/_.example.com.{crt,key}
 ```
 
+#### Google-managed certificate (optional)
+
+Certificate Manager can issue `*.<domain>` and renew it with no further command. The uploaded certificate stays attached as a fallback.
+
+1. Set `certificate_manager_domain`. If the zone is on Cloud DNS, also set `dns_project`, `dns_managed_zone` and, when your main credentials cannot write to it, `dns_credentials_file`. Otherwise create the CNAME from the `certificate_dns_record` output by hand.
+2. `make tfa`, then wait until `make cert-status` shows `ACTIVE`.
+3. Set `use_certificate_map = true`, then `make tfa`. To roll back, set it to `false` and apply again, as long as the uploaded certificate is still valid.
+
+Keep the CNAME in the zone: every renewal needs it.
+
 ### Deploy
 
 ```bash
@@ -172,6 +182,7 @@ Since Keycloak 26.6, `token-exchange-standard:v2`, `jwt-authorization-grant:v1` 
 | `cloudrun.tf` | Artifact Registry proxy, VPC connector, Cloud SQL, secrets, IAM, Cloud Run |
 | `load-balancer.tf` | Static IP, NEG, backend service, URL maps, proxies, certificate, forwarding rules |
 | `Dockerfile` | Optimized Keycloak image |
+| `certificate-manager.tf` | Optional Google-managed certificate, its DNS authorization and certificate map |
 | `glb-wildcard-cert.sh` | Wildcard certificate via lego on Cloud DNS (`make server-cert`) |
 | `scripts/set-keycloak-version.sh` | Interactive `KEYCLOAK_VERSION` bump (`make keycloak-build`) |
 | `scripts/diagrams.py` | Source of the diagrams in `docs/img` (`make diagrams`) |

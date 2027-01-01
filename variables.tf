@@ -114,3 +114,38 @@ variable "keycloak_admin_header_value" {
   type        = string
   sensitive   = true
 }
+
+variable "certificate_manager_domain" {
+  description = "Issue a Google-managed certificate for *.<this domain>; null keeps only the uploaded certificate"
+  type        = string
+  default     = null
+}
+
+variable "use_certificate_map" {
+  description = "Serve the Google-managed certificate instead of the uploaded one; set to true only once it is ACTIVE"
+  type        = bool
+  default     = false
+
+  validation {
+    condition     = !var.use_certificate_map || var.certificate_manager_domain != null
+    error_message = "use_certificate_map requires certificate_manager_domain."
+  }
+}
+
+variable "dns_managed_zone" {
+  description = "Cloud DNS zone for the DNS authorization CNAME; null to create the record by hand (see the certificate_dns_record output)"
+  type        = string
+  default     = null
+}
+
+variable "dns_project" {
+  description = "Project of dns_managed_zone"
+  type        = string
+  default     = null
+}
+
+variable "dns_credentials_file" {
+  description = "Service account key allowed to write to dns_managed_zone; null uses the main credentials"
+  type        = string
+  default     = null
+}

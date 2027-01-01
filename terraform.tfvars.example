@@ -25,5 +25,11 @@ backend_service_name    = "keycloak-cloud-run"
 ssl_certificate_name    = "wildcard-example-com"
 ssl_certificate_path     = ".lego/certificates/_.example.com.crt"
 ssl_certificate_key_path = ".lego/certificates/_.example.com.key"
+# Optional: Google-managed wildcard certificate, renewed by Google
+# certificate_manager_domain = "example.com"
+# dns_project                = "my-dns-project"
+# dns_managed_zone           = "example-com"
+# dns_credentials_file       = "/path/to/dns-sa.json"
+# use_certificate_map        = true # only once `make cert-status` shows ACTIVE
 # Optional: promote an IP already in use instead of allocating a new one
 # forwarding_rule_ip_address = "203.0.113.10"
