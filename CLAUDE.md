@@ -46,3 +46,11 @@ unrelated to what you intend to ship. Before applying, `git status` and either
 stash the unrelated changes or scope the apply with `-target=…`. The
 `google_compute_ssl_certificate.main` resource in particular forces a destroy
 + recreate of the live wildcard cert when its `name_prefix` changes.
+
+## Google-managed certificate
+
+With `use_certificate_map = true`, the HTTPS proxy serves the Certificate
+Manager certificate (`certificate-manager.tf`) and ignores the uploaded one.
+Google renews it; the DNS authorization CNAME must stay in the zone. Set the
+flag only once `make cert-status` shows `ACTIVE`. Terraform still reads the
+uploaded certificate's PEM files, so keep them.

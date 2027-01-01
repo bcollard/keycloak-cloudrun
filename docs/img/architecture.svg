@@ -21,7 +21,10 @@
 <text x="560.0" y="256.0" font-size="12" fill="#5F6368" text-anchor="middle">shared by the :443 and :80 forwarding rules</text>
 <rect x="340" y="306" width="440" height="66" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.5"/>
 <text x="560.0" y="335.0" font-size="15" font-weight="bold" fill="#202124" text-anchor="middle">Forwarding rule :443 → HTTPS proxy</text>
-<text x="560.0" y="354.0" font-size="12" fill="#5F6368" text-anchor="middle">TLS terminated with an uploaded wildcard certificate</text>
+<text x="560.0" y="354.0" font-size="12" fill="#5F6368" text-anchor="middle">TLS terminated with an uploaded or Google-managed certificate</text>
+<rect x="30" y="306" width="270" height="66" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.5"/>
+<text x="165.0" y="335.0" font-size="15" font-weight="bold" fill="#202124" text-anchor="middle">Certificate Manager (optional)</text>
+<text x="165.0" y="354.0" font-size="12" fill="#5F6368" text-anchor="middle">wildcard certificate, renewed by Google</text>
 <rect x="820" y="306" width="330" height="66" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.5"/>
 <text x="985.0" y="335.0" font-size="15" font-weight="bold" fill="#202124" text-anchor="middle">Forwarding rule :80 → HTTP proxy</text>
 <text x="985.0" y="354.0" font-size="12" fill="#5F6368" text-anchor="middle">301 redirect to https://</text>
@@ -63,6 +66,7 @@
 <path d="M560.0,176 L560.0,214" fill="none" stroke="#5F6368" stroke-width="1.5" marker-end="url(#a)"/>
 <path d="M560.0,266 L560.0,304" fill="none" stroke="#5F6368" stroke-width="1.5" marker-end="url(#a)"/>
 <path d="M710.0,266 L710.0,286 L985,286 L985,304" fill="none" stroke="#5F6368" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M300,339 L338,339" fill="none" stroke="#5F6368" stroke-width="1.5" marker-end="url(#a)"/>
 <path d="M560.0,372 L560.0,410" fill="none" stroke="#5F6368" stroke-width="1.5" marker-end="url(#a)"/>
 <path d="M442,544 L442,582" fill="none" stroke="#5F6368" stroke-width="1.5" marker-end="url(#a)"/>
 <path d="M545,609 L573,609" fill="none" stroke="#5F6368" stroke-width="1.5" marker-end="url(#a)"/>

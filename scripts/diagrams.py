@@ -67,7 +67,8 @@ def architecture():
     o += box(cx, 30, cw, 50, CLIENT, "Clients", "browsers, applications, kcadm.sh")
     o += box(cx, 120, cw, 56, EXT, "DNS A record: keycloak.example.com", "public zone, may live in another project")
     o += box(cx, 216, cw, 50, TF, "Global static IP", "shared by the :443 and :80 forwarding rules")
-    o += box(cx, 306, cw, 66, TF, "Forwarding rule :443 → HTTPS proxy", "TLS terminated with an uploaded wildcard certificate")
+    o += box(cx, 306, cw, 66, TF, "Forwarding rule :443 → HTTPS proxy", "TLS terminated with an uploaded or Google-managed certificate")
+    o += box(30, 306, 270, 66, TF, "Certificate Manager (optional)", "wildcard certificate, renewed by Google")
     o += box(820, 306, 330, 66, TF, "Forwarding rule :80 → HTTP proxy", "301 redirect to https://")
     o += box(cx, 412, cw, 132, TF, "URL map (host: keycloak.example.com)", lines=[
         "/realms/  /.well-known/  /resources/  /js/   → backend",
@@ -94,6 +95,7 @@ def architecture():
     o += arrow([(mid, 176), (mid, 214)])
     o += arrow([(mid, 266), (mid, 304)])
     o += arrow([(mid + 150, 266), (mid + 150, 286), (985, 286), (985, 304)])
+    o += arrow([(300, 339), (cx - 2, 339)])
     o += arrow([(mid, 372), (mid, 410)])
     o += arrow([(cx + 102, 544), (cx + 102, 582)])
     o += arrow([(cx + 205, 609), (cx + 233, 609)])
@@ -112,6 +114,7 @@ def stack():
     cols = [
         (TF, "Terraform (this repo)", [
             ("Edge", ["Global static IP", "Forwarding rules :443 and :80", "HTTPS proxy + uploaded certificate",
+                      "Optional Google-managed certificate,", "  certificate map and validation CNAME",
                       "HTTP proxy + redirect URL map", "URL map with path and header rules",
                       "Backend service + serverless NEG"]),
             ("Compute", ["Cloud Run service (Keycloak)", "Public invoker, ingress limited to GLB",
